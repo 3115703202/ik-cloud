@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>IK · 云端后台</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#070b12;color:#e6edf7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{min-height:100vh;background:
+radial-gradient(1000px 500px at 10% -10%,rgba(56,189,248,.16),transparent 60%),
+radial-gradient(900px 500px at 100% 0%,rgba(139,92,246,.14),transparent 60%),#070b12}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 20px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(125,211,252,.45);background:linear-gradient(145deg,rgba(56,189,248,.22),rgba(139,92,246,.12));color:#93e6ff;font:900 13px/1 ui-monospace,monospace;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.brand h1{margin:0;font-size:17px;letter-spacing:1px}
+.brand small{display:block;margin-top:3px;color:#6f8199;font:700 8px/1 ui-monospace,monospace;letter-spacing:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#39d98a;box-shadow:0 0 10px rgba(57,217,138,.7);margin-right:6px}
+.btn{border:1px solid rgba(125,211,252,.35);background:rgba(56,189,248,.12);color:#bfe9ff;border-radius:8px;padding:9px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.04);color:#93a4bb;border-color:rgba(255,255,255,.12)}
+.btn.warn{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:#fca5a5}
+#login{max-width:420px;margin:12vh auto 0;padding:22px;border:1px solid rgba(125,211,252,.18);background:linear-gradient(180deg,rgba(16,24,38,.92),rgba(8,13,21,.96));border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+#login h2{margin:0 0 6px;font-size:20px}
+#login p{margin:0 0 18px;color:#7e91aa;font-size:12px;line-height:1.7}
+#login input{width:100%;height:46px;border-radius:9px;border:1px solid rgba(125,211,252,.24);background:#070d16;color:#e6edf7;padding:0 13px;font-size:15px;outline:none}
+#login input:focus{border-color:rgba(56,189,248,.7)}
+#login button{width:100%;height:44px;margin-top:12px;border:0;border-radius:9px;background:linear-gradient(180deg,#38bdf8,#2563eb);color:#04121f;font-weight:900;letter-spacing:2px;cursor:pointer}
+#loginErr{min-height:18px;margin-top:10px;color:#fca5a5;font-size:12px}
+#app{display:none}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.card{padding:16px;border:1px solid rgba(125,211,252,.14);background:linear-gradient(180deg,rgba(18,28,44,.72),rgba(9,14,23,.9));border-radius:12px}
+.card span{display:block;color:#7e91aa;font-size:10px;letter-spacing:1.2px}
+.card b{display:block;margin-top:7px;font:800 30px/1 ui-monospace,monospace;color:#9fe8ff}
+.card em{display:block;margin-top:7px;color:#6f8199;font-style:normal;font-size:10px}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.panel{padding:16px;border:1px solid rgba(125,211,252,.12);background:rgba(10,16,26,.78);border-radius:12px;margin-bottom:14px}
+.panel h3{margin:0 0 12px;font-size:13px;letter-spacing:1px;color:#c9d8ea;display:flex;justify-content:space-between;align-items:center}
+.panel h3 small{color:#62748c;font:600 9px/1 ui-monospace,monospace;letter-spacing:1px}
+.bars .row{display:grid;grid-template-columns:86px 1fr 54px;gap:9px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.bars .row:last-child{border:0}
+.bars .name{font-size:11px;color:#c3d2e5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .track{height:7px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+.bars .fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#38bdf8,#8b5cf6);box-shadow:0 0 8px rgba(56,189,248,.35)}
+.bars .num{text-align:right;font:700 10px/1 ui-monospace,monospace;color:#8fa3bf}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .v{width:100%;max-width:26px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#38bdf8,rgba(56,189,248,.18));min-height:2px}
+.chart .l{font:600 8px/1 ui-monospace,monospace;color:#62748c}
+.list{max-height:260px;overflow:auto}
+.list .li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px;color:#9fb0c6}
+.list .li b{font:700 10px/1 ui-monospace,monospace;color:#7fe9ff}
+.list .li span{color:#66788f}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.05);text-align:left;color:#9fb0c6}
+th{color:#62748c;font:700 9px/1 ui-monospace,monospace;letter-spacing:1px}
+td .mini{padding:4px 7px;font-size:10px}
+.empty{padding:18px 0;color:#5f7188;font-size:11px;text-align:center}
+.foot{margin-top:22px;color:#53657c;font-size:10px;line-height:1.8}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.card b{font-size:24px}.wrap{padding:18px 12px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login">
+    <h2>IK 云端后台</h2>
+    <p>只给开发者本人使用。输入开发者密码后查看实时在线、工具使用排行和 3D 房间。</p>
+    <input id="pwd" type="password" autocomplete="current-password" placeholder="开发者密码" maxlength="64">
+    <button id="loginBtn">进入后台</button>
+    <div id="loginErr"></div>
+  </div>
+
+  <div id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">IK</div>
+        <div><h1>云端后台</h1><small><span class="dot"></span>IK · PRIVATE CLOUD</small></div>
+      </div>
+      <button class="btn ghost" id="logout">退出</button>
+    </header>
+
+    <div class="cards">
+      <div class="card"><span>实时在线</span><b id="cOnline">0</b><em>90 秒内有心跳</em></div>
+      <div class="card"><span>今日活跃</span><b id="cDau">0</b><em>今天打开过 IK</em></div>
+      <div class="card"><span>7 日活跃</span><b id="cWau">0</b><em>近 7 天去重人数</em></div>
+      <div class="card"><span>3D 房间</span><b id="cRooms">0</b><em id="cWw">云存档 0 份</em></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h3>工具使用排行 <small>近 7 天 · 去重人数</small></h3>
+          <div class="bars" id="toolBars"><div class="empty">还没有数据，等新版 APK 上报</div></div>
+        </div>
+        <div class="panel">
+          <h3>近 7 天活跃 <small>每天打开过 IK 的人数</small></h3>
+          <div class="chart" id="dailyChart"></div>
+        </div>
+        <div class="panel">
+          <h3>3D 单挑房间 <small>最多 2 人</small></h3>
+          <table><thead><tr><th>房间码</th><th>状态</th><th>创建时间</th><th></th></tr></thead><tbody id="roomRows"><tr><td colspan="4"><div class="empty">当前没有房间</div></td></tr></tbody></table>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>实时在线 <small>最近心跳</small></h3>
+          <div class="list" id="onlineList"><div class="empty">暂无在线</div></div>
+        </div>
+        <div class="panel">
+          <h3>版本分布 <small>近 7 天</small></h3>
+          <div class="bars" id="verBars"><div class="empty">暂无数据</div></div>
+        </div>
+        <div class="panel">
+          <h3>运行状态 <small id="uptime">—</small></h3>
+          <div class="list">
+            <div class="li"><span>3D 中转</span><b>WSS · 2 人</b></div>
+            <div class="li"><span>世界大战存档</span><b>私有密钥</b></div>
+            <div class="li"><span>在线统计</span><b>匿名 · 可关闭</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">只记录匿名安装标识、工具 ID、版本号和时间；不读取通讯录、已安装应用列表、文件或位置。关闭统计后立即停止上报。</div>
+  </div>
+</div>
+
+<script>
+var TOKEN = localStorage.getItem('ik_admin_token') || '';
+var TOOL_NAMES = {
+  fps:'3D 枪战', worldwar:'世界大战', cube:'魔方还原器', realtimevoice:'实时变声器',
+  voicechanger:'虚拟麦克风', adblock:'广告拦截', netdisk:'网盘解析', download:'下载中心',
+  browser:'浏览器', wldbg:'无线调试', installer:'安装器', privcore:'内置特权',
+  term:'终端', playcmd:'玩机指令', iconhide:'图标隐身', localai:'本地 AI',
+  screenrec:'录屏', autoclick:'自动点击', server:'服务器', backup:'应用备份',
+  privacy:'隐私检查', image:'图片工具', video:'视频工具', qr:'二维码', translate:'翻译',
+  wifi:'WiFi 传输', speed:'测速', recorder:'录音', audiotrim:'音频剪辑', db:'分贝仪',
+  lens:'看见', objdetect:'物体识别', aicamera:'AI 拍照', panorama:'全景',
+  screen:'屏幕测试', longshot:'长截图', danmu:'弹幕', rotate:'旋转球', desktop:'桌面',
+  island:'灵动岛', pet:'奶蛙', fpsmon:'帧率监控', bench:'跑分', sensor:'传感器',
+  metal:'金属探测', weather:'天气', express:'快递', phonelookup:'号码查询',
+  almanac:'黄历', history:'历史今天', daily:'每日', calc:'计算器', convert:'单位换算',
+  stopwatch:'秒表', timecalc:'时间计算', medialab:'媒体实验室', zip:'压缩包',
+  shield:'安全盾', device:'设备信息', sysinfo:'系统信息', battery:'电池健康',
+  wall:'壁纸', apps:'应用列表', skin:'换肤', ai:'AI 对话', aiperm:'AI 权限',
+  files:'我的文件', text:'文本编辑', webapp:'网页应用', gobang:'AI 五子棋',
+  arcade:'怀旧街机', jump:'像素跳跃', naWa:'奶蛙', hacker:'黑客系统',
+  alipay:'到账提示音', snake:'贪吃蛇', g2048:'2048', tetris:'俄罗斯方块',
+  simcall:'模拟通话', shikong:'房型库', duo:'双人游戏'
+};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtTime(ts){var d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function ago(ts){var s=Math.floor((Date.now()-ts)/1000);if(s<60)return s+' 秒前';if(s<3600)return Math.floor(s/60)+' 分钟前';return Math.floor(s/3600)+' 小时前'}
+function label(t){return TOOL_NAMES[t]||t||'未知'}
+
+function setLogin(on){
+  $('login').style.display=on?'block':'none';
+  $('app').style.display=on?'none':'block';
+  if(!on) load();
+}
+async function login(){
+  var p=$('pwd').value.trim();
+  if(!p){$('loginErr').textContent='请输入密码';return}
+  try{
+    var r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});
+    var j=await r.json();
+    if(!j.ok){$('loginErr').textContent=j.error||'密码不对';return}
+    TOKEN=j.token;localStorage.setItem('ik_admin_token',TOKEN);
+    $('pwd').value='';$('loginErr').textContent='';setLogin(false);
+  }catch(e){$('loginErr').textContent='网络错误：'+e.message}
+}
+async function load(){
+  if(!TOKEN){setLogin(true);return}
+  try{
+    var r=await fetch('/api/admin/stats',{headers:{'Authorization':'Bearer '+TOKEN}});
+    if(r.status===401){localStorage.removeItem('ik_admin_token');TOKEN='';setLogin(true);return}
+    var j=await r.json();if(!j.ok)throw new Error(j.error||'加载失败');render(j);
+  }catch(e){$('onlineList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function render(j){
+  $('cOnline').textContent=j.cards.online;
+  $('cDau').textContent=j.cards.dau;
+  $('cWau').textContent=j.cards.wau;
+  $('cRooms').textContent=j.cards.rooms;
+  $('cWw').textContent='云存档 '+j.cards.wwSaves+' 份 · '+Math.round(j.cards.wwBytes/1024)+' KB';
+  $('uptime').textContent='运行 '+Math.floor(j.uptime/3600000)+' 小时';
+
+  var tools=j.tools||[];
+  if(!tools.length){$('toolBars').innerHTML='<div class="empty">还没有数据，等新版 APK 上报</div>'}
+  else{
+    var max=tools[0].users||1;
+    $('toolBars').innerHTML=tools.map(function(t){
+      return '<div class="row"><div class="name">'+esc(label(t.tool))+'</div><div class="track"><div class="fill" style="width:'+Math.max(4,Math.round(t.users/max*100))+'%"></div></div><div class="num">'+t.users+' 人</div></div>';
+    }).join('');
+  }
+  var vers=j.versions||[];
+  if(!vers.length){$('verBars').innerHTML='<div class="empty">暂无数据</div>'}
+  else{
+    var vmax=vers[0].users||1;
+    $('verBars').innerHTML=vers.map(function(x){
+      return '<div class="row"><div class="name">v'+esc(x.v)+'</div><div class="track"><div class="fill" style="width:'+Math.max(4,Math.round(x.users/vmax*100))+'%"></div></div><div class="num">'+x.users+' 人</div></div>';
+    }).join('');
+  }
+  var daily=j.daily||[];
+  var dmax=Math.max(1,Math.max.apply(null,daily.map(function(d){return d.users})));
+  $('dailyChart').innerHTML=daily.map(function(d){
+    return '<div class="col"><div class="v" style="height:'+Math.max(2,Math.round(d.users/dmax*100))+'%"></div><div class="l">'+esc(d.day.slice(5))+' · '+d.users+'</div></div>';
+  }).join('');
+
+  var list=j.onlineList||[];
+  $('onlineList').innerHTML=list.length?list.map(function(x){
+    return '<div class="li"><b>'+esc(x.id)+'</b><span>'+esc(label(x.tool))+' · v'+esc(x.v||'?')+' · '+ago(x.last)+'</span></div>';
+  }).join(''):'<div class="empty">暂无在线</div>';
+
+  var rooms=j.rooms||[];
+  $('roomRows').innerHTML=rooms.length?rooms.map(function(r){
+    var st=r.players===2?'2 人游戏中':(r.players===1?'等待对手':'空闲');
+    return '<tr><td><b style="color:#7fe9ff">'+esc(r.code)+'</b></td><td>'+st+'</td><td>'+fmtTime(r.created)+'</td><td><button class="btn warn mini" data-code="'+esc(r.code)+'">关闭</button></td></tr>';
+  }).join(''):'<tr><td colspan="4"><div class="empty">当前没有房间</div></td></tr>';
+}
+$('loginBtn').onclick=login;
+$('pwd').onkeydown=function(e){if(e.key==='Enter')login()};
+$('logout').onclick=function(){localStorage.removeItem('ik_admin_token');TOKEN='';setLogin(true)};
+$('roomRows').onclick=async function(e){
+  var b=e.target.closest('[data-code]');if(!b)return;
+  var code=b.getAttribute('data-code');
+  await fetch('/api/admin/room/'+encodeURIComponent(code)+'/close',{method:'POST',headers:{'Authorization':'Bearer '+TOKEN}});
+  load();
+};
+if(TOKEN){setLogin(false)}else{setLogin(true)}
+setInterval(function(){if(TOKEN && $('app').style.display!=='none')load()},30000);
+</script>
+</body>
+</html>
